@@ -26,6 +26,12 @@ Build and ship developer tools, GitHub Actions, CLI tools, and digital products.
 
 ## Current Backlog (pick ONE per run)
 1. Create YouTube tutorial series (5-10 mins each)
+2. ai-pr-guardian — Anti-slop + quality scoring for AI-generated PRs
+3. actions-lockfile-generator — Lock third-party action versions + verify checksums (supply chain security)
+4. agent-skill-validator — CI/CD for agent skill repos: lint, test, publish
+5. llm-cost-tracker — Track AI API costs in CI pipelines, alert on budget overruns
+6. mcp-server-tester — Test MCP servers in CI: health checks, schema validation
+7. pr-context-enricher — Auto-generate rich context summaries for AI code reviewers
 
 ## Rules
 - Write code to ~/Development/Projects/<name>/
