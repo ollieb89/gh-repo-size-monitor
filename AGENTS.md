@@ -23,15 +23,15 @@ Build and ship developer tools, GitHub Actions, CLI tools, and digital products.
 17. env-var-auditor ✅
 18. ai-code-reviewer ✅
 19. performance-benchmark-action ✅
+20. ai-pr-guardian ✅
 
 ## Current Backlog (pick ONE per run)
 1. Create YouTube tutorial series (5-10 mins each)
-2. ai-pr-guardian — Anti-slop + quality scoring for AI-generated PRs
-3. actions-lockfile-generator — Lock third-party action versions + verify checksums (supply chain security)
-4. agent-skill-validator — CI/CD for agent skill repos: lint, test, publish
-5. llm-cost-tracker — Track AI API costs in CI pipelines, alert on budget overruns
-6. mcp-server-tester — Test MCP servers in CI: health checks, schema validation
-7. pr-context-enricher — Auto-generate rich context summaries for AI code reviewers
+2. actions-lockfile-generator — Lock third-party action versions + verify checksums (supply chain security)
+3. agent-skill-validator — CI/CD for agent skill repos: lint, test, publish
+4. llm-cost-tracker — Track AI API costs in CI pipelines, alert on budget overruns
+5. mcp-server-tester — Test MCP servers in CI: health checks, schema validation
+6. pr-context-enricher — Auto-generate rich context summaries for AI code reviewers
 
 ## Rules
 - Write code to ~/Development/Projects/<name>/
@@ -67,3 +67,19 @@ Escalate to Rhodes when ANY of the following apply:
 ## Completion Contract
 
 Follows COMPLETION-CONTRACT.md. This agent returns FINALIZER REPORT to its owner at task end. It does not notify the user unless explicitly designated as owner for that workflow. No silent completion. No duplicate updates.
+
+## Build Spec Rules (enforced from #8 onward)
+
+### Write-First Checkpoints
+Every build must emit:
+- COMMIT #1: after initial scaffolding (before tests)
+- COMMIT #2: after all source + tests written (before release)
+
+### Idempotency Rule
+Before reporting completion, agent must check:
+1. GitHub release/tag already exists?
+2. README already contains suite cross-link?
+3. Log already contains `v1.0.0 shipped` entry?
+
+If all true → report ALREADY_COMPLETE, skip full emission.
+Prevents duplicate/stale completion signals corrupting bundle state.
