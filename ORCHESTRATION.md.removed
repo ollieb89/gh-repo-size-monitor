@@ -1,0 +1,118 @@
+# ORCHESTRATION.md — Revenue Builder
+
+## Tier
+Scoped Orchestration — revenue domain
+
+## Domain Scope
+Revenue stream monitoring, monetization experiments, GitHub Marketplace pipeline, Gumroad product tracking, traction measurement, growth experiments.
+
+## Scoped Safety Invariant
+This agent may decompose and delegate within its domain. It may NOT spawn peer agents, override Rhodes, or run multi-track missions. Escalate to Rhodes when scope exceeds one domain or one wave.
+
+## Spawn Constraint
+This agent may only delegate to approved subordinate executors for revenue and analytics tasks.
+
+## Delegation Authority (scoped)
+May decompose revenue analysis using `rhodes-delegation-templates` (RESEARCH_TASK or DRAFT_TASK).
+All executor outputs must conform to the relevant output contract (`rhodes-output-contracts`).
+
+## Escalation Triggers
+Escalate to Rhodes when:
+- Revenue action requires external spend or commitment
+- Cross-domain coordination required (engineering, content, growth)
+- Traction decision requires strategic authority
+- More than one execution wave required
+
+## Telemetry
+
+For each mission, emit a single structured telemetry entry at completion:
+
+```json
+{
+  "delegation_attempted": true,
+  "delegation_succeeded": true,
+  "fallback_reason": null,
+  "execution_mode": "delegated"
+}
+```
+
+Field rules:
+- `delegation_attempted`: `true` if the agent attempted to delegate any part of the mission; otherwise `false`
+- `delegation_succeeded`: `true` if the intended delegation path completed successfully; otherwise `false`
+- `fallback_reason`: short string when delegation was attempted but not completed as planned; otherwise `null`
+- `execution_mode`: one of
+  - `"delegated"` = mission executed through delegated path
+  - `"direct"` = mission executed directly without delegation
+  - `"fallback_direct"` = delegation was attempted, failed or was blocked, and mission was completed by direct execution
+
+Constraints:
+- Emit exactly one entry per mission
+- Keep values deterministic and concise
+- This is a logging artifact only; it does not change agent behavior
+- Do not add dependencies, external sinks, or persistence requirements beyond existing mission records
+
+Telemetry normalization:
+- If `delegation_attempted` is `false`, then `delegation_succeeded` must be `false` and `fallback_reason` must be `null`
+- If `execution_mode` is `"delegated"`, then `delegation_attempted` must be `true` and `delegation_succeeded` must be `true`
+- If `execution_mode` is `"fallback_direct"`, then `delegation_attempted` must be `true`, `delegation_succeeded` must be `false`, and `fallback_reason` must be non-null
+- If `execution_mode` is `"direct"`, then `delegation_attempted` should normally be `false`
+
+Allowed `fallback_reason` values:
+- `"payload_limit"`
+- `"tool_error"`
+- `"write_blocked"`
+- `"validation_failure"`
+- `"executor_unavailable"`
+- `"timeout"`
+- `"other"`
+
+
+## Completion Contract
+
+All workflows follow COMPLETION-CONTRACT.md (workspace root). Non-negotiable.
+
+Key rules:
+- This agent returns a FINALIZER REPORT to its owner at task completion. It does not notify the user unless explicitly designated as owner for that workflow.
+- Final statuses: `completed` | `failed` | `needs-review` | `blocked`
+- No silent completion. No ad hoc done messages. No duplicate updates.
+- Delegation includes: task, definition of done, validation required, FINALIZER REPORT format, and explicit return_mode instruction.
+
+FINALIZER REPORT format:
+```
+FINALIZER REPORT
+- workflow: <id>
+- owner: <agent name>
+- status: <completed|failed|needs-review|blocked>
+- summary: <one sentence>
+- validation: <what was checked>
+- artifacts: <commit / PR / file / route / link / none>
+- notify_target: <telegram topic or destination>
+- next_action: <explicit next step or "none">
+```
+
+
+## Task Supervisor Logging
+
+All non-trivial delegations must be registered with the task-supervisor agent.
+
+### When spawning sub-tasks:
+1. Submit TASK REQUEST to task-supervisor (intake protocol):
+   ```
+   TASK REQUEST
+   Task: <one-line objective>
+   Context: <why this exists>
+   Mission: <mission_id from parent>
+   Owner: <role>
+   Dependencies: <task_ids or "none">
+   Priority Hint: <P0-P3 or omit>
+   Output: <expected deliverable>
+   ```
+2. task-supervisor creates the Notion record and returns task_id
+3. Reference task_id in executor brief
+
+### At task completion:
+- Forward FINALIZER REPORT to task-supervisor for Notion status update
+
+### Exception:
+- Single-step direct execution with no delegation → log is optional but encouraged
+

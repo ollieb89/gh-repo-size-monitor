@@ -4,6 +4,7 @@
 Build and ship developer tools, GitHub Actions, CLI tools, and digital products.
 
 ## Completed ✅
+30. agent-trace-viewer ✅
 1. Dog-food workflow-guardian on all repos ✅
 2. pr-size-labeler ✅
 3. stale-branch-cleaner ✅
@@ -24,23 +25,26 @@ Build and ship developer tools, GitHub Actions, CLI tools, and digital products.
 18. ai-code-reviewer ✅
 19. performance-benchmark-action ✅
 20. ai-pr-guardian ✅
-
+21. actions-lockfile-generator ✅
+22. agent-skill-validator ✅
+23. llm-cost-tracker ✅
+24. mcp-server-tester ✅
+25. pr-context-enricher ✅
+26. ai-workflow-evals ✅
+27. ai-output-redacter ✅
+28. ai-root-cause-hints ✅
+29. test-results-reporter ✅
+31. rag-change-detector ✅
 ## Current Backlog (pick ONE per run)
-1. Create YouTube tutorial series (5-10 mins each)
-2. actions-lockfile-generator — Lock third-party action versions + verify checksums (supply chain security)
-3. agent-skill-validator — CI/CD for agent skill repos: lint, test, publish
-4. llm-cost-tracker — Track AI API costs in CI pipelines, alert on budget overruns
-5. mcp-server-tester — Test MCP servers in CI: health checks, schema validation
-6. pr-context-enricher — Auto-generate rich context summaries for AI code reviewers
-
+1. agent-trace-viewer ✅ — Local CLI for viewing and analyzing agent mission telemetry
 ## Rules
 - Write code to ~/Development/Projects/<name>/
 - Git init, commit, push under ollieb89
-- Include: action.yml, README, LICENSE (MIT), workflow-guardian CI
+- Include: action.yml (if action), README, LICENSE (MIT), workflow-guardian CI
 - Tag v1.0.0, create GitHub release
 - Add SEO topics
 - Log to ~/revenue-builder-log.md
-- PATH: export PATH=$HOME/.nvm/versions/node/v22.21.1/bin:$PATH
+- PATH: export PATH=/home/ollie/.nvm/versions/node/v22.21.1/bin:$PATH
 
 ## Orchestration Stack
 
@@ -83,3 +87,6 @@ Before reporting completion, agent must check:
 
 If all true → report ALREADY_COMPLETE, skip full emission.
 Prevents duplicate/stale completion signals corrupting bundle state.
+
+## New Ideas
+32. gh-repo-size-monitor - Track repo size growth over time in CI
